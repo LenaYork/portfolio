@@ -35,10 +35,10 @@ function App() {
         <section id="home" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="container" style={{ textAlign: 'center' }}>
             <h1 className="gradient-text" style={{ fontSize: '3rem', marginBottom: '1rem' }}>
-              Frontend Developer
+              Team Lead & Frontend Engineer
             </h1>
             <p style={{ fontSize: '1.2rem', color: 'var(--gray)' }}>
-              React • TypeScript • React Native
+              React • TypeScript • Node.js
             </p>
           </div>
         </section>

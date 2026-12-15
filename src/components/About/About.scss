@@ -218,4 +218,16 @@
       background: rgba($primary, 0.2);
     }
   }
+
+  &__tech-subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.75rem;
+    color: $gray;
+  }
+
+  &__tech-item--secondary {
+    background: rgba($gray, 0.1);
+    color: $gray;
+  }
 }

@@ -2,11 +2,12 @@ export interface Project {
   id: string;
   title: string;
   description: string;
-  longDescription?: string;
+  note?: string;
+  type: 'web' | 'mobile' | 'desktop';
+  status: 'live' | 'prototype' | 'in-development';
   techStack: string[];
+  imageUrl?: string;
+  imageAlt?: string;
   demoUrl?: string;
   githubUrl?: string;
-  imageUrl?: string;
-  status: 'active' | 'ready-for-release' | 'coming-soon' | 'in-development';
-  type: 'web' | 'mobile' | 'desktop';
 }

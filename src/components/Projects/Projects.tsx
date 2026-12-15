@@ -11,30 +11,31 @@ const Projects = () => {
   });
 
   return (
-    <section id="projects" className="projects">
+    <section id="projects" className="projects" aria-labelledby="projects-title">
       <div className="container projects__container">
-        <motion.div
+        < motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 50 }
+          }
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
           className="projects__header"
         >
-          <h2 className="projects__title">
+          <h2 className="projects__title" id="projects-title">
             <span className="gradient-text">Projects</span>
           </h2>
           <p className="projects__subtitle">
-            A selection of my work — from web apps to cross-platform mobile solutions
+            Personal projects: what each one does, what it's built with, and where to try it.
           </p>
-        </motion.div>
+        </motion.div >
 
         <div className="projects__grid">
           {projects.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} />
           ))}
         </div>
-      </div>
-    </section>
+      </div >
+    </section >
   );
 };
 

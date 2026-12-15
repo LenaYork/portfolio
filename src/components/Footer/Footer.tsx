@@ -107,7 +107,7 @@ const Footer = () => {
             © {currentYear} Helen. Built with React, TypeScript & SCSS
           </p>
           <p className="footer__credits">
-            Frontend Developer Portfolio
+            Frontend Engineer Portfolio
           </p>
         </div>
       </div>

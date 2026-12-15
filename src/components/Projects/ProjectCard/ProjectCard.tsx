@@ -1,7 +1,23 @@
-import { motion } from 'framer-motion';
-import { ExternalLink, Github, Smartphone, Monitor, Globe, Clock } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import type { LucideIcon } from 'lucide-react';
+import { ExternalLink, Github, Smartphone, Monitor, Globe } from 'lucide-react';
 import type { Project } from '../../../types';
 import './ProjectCard.scss';
+
+// One place for everything that depends on status.
+// `modifier` reuses your existing CSS classes (--active, --ready, --dev),
+// so ProjectCard.scss keeps working without renames.
+const STATUS = {
+  live: { label: 'Live Demo', modifier: 'active' },
+  prototype: { label: 'Prototype', modifier: 'ready' },
+  'in-development': { label: 'In Development', modifier: 'dev' },
+} as const;
+
+const TYPE_ICON: Record<string, LucideIcon> = {
+  mobile: Smartphone,
+  desktop: Monitor,
+  web: Globe,
+};
 
 interface ProjectCardProps {
   project: Project;
@@ -9,91 +25,37 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project, index }: ProjectCardProps) => {
-  const getStatusBadge = () => {
-    switch (project.status) {
-      case 'active':
-        return <span className="project-card__status project-card__status--active">Live Demo</span>;
-      case 'ready-for-release':
-        return <span className="project-card__status project-card__status--ready">Ready for Release</span>;
-      case 'coming-soon':
-        return <span className="project-card__status project-card__status--coming">Coming Soon</span>;
-      case 'in-development':
-        return <span className="project-card__status project-card__status--dev">In Development</span>;
-    }
-  };
-
-  const getTypeIcon = () => {
-    switch (project.type) {
-      case 'mobile':
-        return <Smartphone className="project-card__type-icon" />;
-      case 'desktop':
-        return <Monitor className="project-card__type-icon" />;
-      default:
-        return <Globe className="project-card__type-icon" />;
-    }
-  };
-
-  const getStatusMessage = () => {
-    switch (project.status) {
-      case 'active':
-        return (
-          <a
-            href={project.demoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="project-card__link project-card__link--demo"
-          >
-            <ExternalLink className="project-card__link-icon" />
-            Live Demo
-          </a>
-        );
-      case 'ready-for-release':
-        return (
-          <span className="project-card__coming-soon project-card__coming-soon--ready">
-            <Smartphone className="project-card__coming-icon" />
-            Ready for Release
-          </span>
-        );
-      case 'coming-soon':
-        return (
-          <span className="project-card__coming-soon project-card__coming-soon--coming">
-            <Clock className="project-card__coming-icon" />
-            Coming Soon
-          </span>
-        );
-      case 'in-development':
-        return (
-          <span className="project-card__coming-soon project-card__coming-soon--dev">
-            <Clock className="project-card__coming-icon" />
-            In Development
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
+  const reduceMotion = useReducedMotion();
+  const status = STATUS[project.status];
+  const TypeIcon = TYPE_ICON[project.type] ?? Globe;
 
   return (
-    <motion.div
-      className={`project-card ${project.status === 'ready-for-release' ? 'project-card--ready' : ''}`}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.5 }}
-      whileHover={{ y: -8 }}
+    <motion.article
+      className={`project-card ${project.status === 'prototype' ? 'project-card--ready' : ''}`}
+      initial={reduceMotion ? false : { opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      // index % 3: cards in lower rows don't wait for the whole grid
+      transition={{ delay: (index % 3) * 0.1, duration: 0.5 }}
     >
       <div className="project-card__inner">
-        {/* Image / Placeholder */}
+        {/* Image / fallback */}
         <div className="project-card__image">
           {project.imageUrl ? (
-            <img src={project.imageUrl} alt={project.title} />
+            <img
+              src={project.imageUrl}
+              alt={project.imageAlt ?? `${project.title} screenshot`}
+              loading="lazy"
+            />
           ) : (
-            <div className="project-card__image-placeholder">
-              {getTypeIcon()}
-              <span>Preview</span>
+            <div className="project-card__image-placeholder" aria-hidden="true">
+              <TypeIcon className="project-card__type-icon" />
             </div>
           )}
           <div className="project-card__status-badge">
-            {getStatusBadge()}
+            <span className={`project-card__status project-card__status--${status.modifier}`}>
+              {status.label}
+            </span>
           </div>
         </div>
 
@@ -101,34 +63,47 @@ const ProjectCard = ({ project, index }: ProjectCardProps) => {
         <div className="project-card__content">
           <h3 className="project-card__title">{project.title}</h3>
           <p className="project-card__description">{project.description}</p>
+          {project.note && <p className="project-card__note">{project.note}</p>}
 
-          {/* Tech Stack */}
-          <div className="project-card__tech">
+          <ul className="project-card__tech" aria-label="Technologies">
             {project.techStack.map((tech) => (
-              <span key={tech} className="project-card__tech-item">
+              <li key={tech} className="project-card__tech-item">
                 {tech}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          {/* Links */}
-          <div className="project-card__links">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-card__link project-card__link--code"
-              >
-                <Github className="project-card__link-icon" />
-                Code
-              </a>
-            )}
-            {getStatusMessage()}
-          </div>
+          {(project.demoUrl || project.githubUrl) && (
+            <div className="project-card__links">
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-card__link project-card__link--code"
+                  aria-label={`${project.title}: source code (opens in a new tab)`}
+                >
+                  <Github className="project-card__link-icon" aria-hidden="true" />
+                  Code
+                </a>
+              )}
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-card__link project-card__link--demo"
+                  aria-label={`${project.title}: live demo (opens in a new tab)`}
+                >
+                  <ExternalLink className="project-card__link-icon" aria-hidden="true" />
+                  Live Demo
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 

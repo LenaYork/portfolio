@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { Code2, Users, Globe, Heart, TrendingUp, Mic, GraduationCap, Settings, Cpu } from 'lucide-react';
+import { Code2, Users, Globe, Heart, Mic, Cpu, Settings } from 'lucide-react';
 import './About.scss';
 
 const About = () => {
@@ -10,50 +10,47 @@ const About = () => {
   });
 
   const techStack = [
-    'JavaScript', 'TypeScript', 'React', 'React Native',
-    'Node.js', 'SCSS', 'CSS-in-JS', 'REST API', 'Git'
+    'TypeScript', 'React', 'JavaScript', 'Node.js', 'React Native',
+    'Zustand', 'REST API', 'SCSS', 'Git'
   ];
+
+  const alsoWorkingWith = ['Next.js', 'Tailwind CSS', 'Jest', 'PostgreSQL'];
 
   const highlights = [
     {
-      icon: TrendingUp,
-      text: 'Engineering Excellence',
-      description: 'Lead frontend architecture and code quality: established code review standards, introduced CI/CD best practices, and significantly reduced technical debt.'
-    },
-    {
       icon: Users,
-      text: 'Tech Lead & Team Growth',
-      description: 'Lead a team of 10 engineers. Actively involved in technical hiring: design interview tasks, conduct interviews, and participate in hiring decisions.'
-    },
-    {
-      icon: Settings,
-      text: 'Processes & Automation',
-      description: 'Introduced PR templates, pre-commit hooks (Husky), and automation scripts. Improved code quality and team workflow.'
+      text: 'Team Lead',
+      description: 'I lead the people side of a small engineering team together with our Tech Lead: hiring, onboarding materials and team communication.'
     },
     {
       icon: Mic,
-      text: 'Technical Interviewer',
-      description: 'Conduct technical interviews for frontend, backend, full-stack, and QA roles. Also assess English proficiency for IT candidates.'
-    },
-    {
-      icon: Globe,
-      text: 'English C1-C2',
-      description: 'Fluent professional communication. Teaching IT English to developers.'
+      text: 'Hiring & Interviews',
+      description: 'Screened applications and interviewed candidates in English for frontend, backend and QA roles. Recommended 3 hires in my previous team.'
     },
     {
       icon: Heart,
-      text: 'Mentoring & Facilitation',
-      description: 'Lead onboarding for new developers, maintain technical documentation, and promote best practices. Support junior team members and help resolve technical disagreements constructively.'
+      text: 'Mentoring',
+      description: 'Mentor at The Rolling Scopes School: 12 students across 5 courses, plus code reviews and day-to-day support for junior developers.'
     },
     {
-      icon: GraduationCap,
-      text: 'Education Background',
-      description: 'State-recognized diploma in Software Engineering + psychology & teaching degrees.'
+      icon: Code2,
+      text: 'Frontend, end to end',
+      description: 'Responsive interfaces in React and TypeScript, a cross-platform app in React Native, REST API integration, features from design to deployment.'
+    },
+    {
+      icon: Globe,
+      text: 'Clear communication',
+      description: 'English C1–C2 and a teaching background, so I can explain technical decisions to developers and to non-technical colleagues.'
+    },
+    {
+      icon: Settings,
+      text: 'Team workflow',
+      description: 'Introduced a pull request template (task link, what changed, blockers, how to test, screenshots) and Git hooks with Husky that stop stray console logs and failing builds. Made sure the team used them.'
     },
     {
       icon: Cpu,
-      text: 'AI Literacy',
-      description: 'Using LLMs (ChatGPT, Claude) for boilerplate and refactoring, while keeping human oversight for architecture and team decisions.'
+      text: 'AI tools, with review',
+      description: 'I use ChatGPT and Claude for boilerplate, refactoring and first drafts. I make the design decisions and review everything myself. I teach students to debug AI-generated code critically.'
     },
   ];
 
@@ -74,7 +71,7 @@ const About = () => {
             </h2>
             <div className="about__badge">
               <Code2 className="about__badge-icon" />
-              <span>Tech Lead • Frontend Developer • Mentor</span>
+              <span>Team Lead • Frontend Engineer • Mentor</span>
             </div>
           </div>
 
@@ -90,7 +87,7 @@ const About = () => {
               <div className="about__photo-glow">
                 <img
                   src="./images/profile.png"
-                  alt="Helen - Frontend Developer"
+                  alt="Helen, Team Lead and Frontend Engineer"
                   className="about__photo"
                 />
               </div>
@@ -99,18 +96,20 @@ const About = () => {
             {/* Bio */}
             <div className="about__bio">
               <p className="about__text">
-                <strong>Tech Lead & Frontend Developer</strong> with <strong>7 years in programming</strong>,
-                including <strong>4 years with React</strong>. Started as a web developer in 2019,
-                now leading a frontend team and mentoring developers.
+                <strong>Team Lead & Frontend Engineer</strong> with <strong>4+ years of React</strong>,
+                building web apps since 2019. I went from web development into React and TypeScript,
+                then into team lead roles: first in an international team of 10, now in a small
+                healthtech startup building software for medical clinics, where I build the web app
+                and lead the people side of the team.
               </p>
               <p className="about__text">
-                I conduct technical interviews for frontend, backend, full-stack, and QA candidates,
-                as well as English proficiency assessments for IT roles.
+                I have interviewed candidates for frontend, backend, full-stack and QA roles
+                (technical and soft-skills rounds), and I mentor students at The Rolling Scopes School.
               </p>
               <p className="about__text about__text--highlight">
-                <strong>By education:</strong> psychologist, teacher, and software engineer (state-recognized diploma).
-                This unique combination helps me build effective team communication,
-                mentor developers, and maintain a healthy work-life balance.
+                I have a degree in psychology and English language teaching, plus professional
+                retraining in software engineering. It shows in how I explain things, review code
+                and work with people. I like teams that keep a sustainable pace.
               </p>
             </div>
           </div>
@@ -148,6 +147,15 @@ const About = () => {
                 >
                   {tech}
                 </motion.span>
+              ))}
+            </div>
+
+            <h4 className="about__tech-subtitle">Also working with</h4>
+            <div className="about__tech-grid">
+              {alsoWorkingWith.map((tech) => (
+                <span key={tech} className="about__tech-item about__tech-item--secondary">
+                  {tech}
+                </span>
               ))}
             </div>
           </div>
