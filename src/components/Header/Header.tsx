@@ -85,14 +85,18 @@ const Header = ({ darkMode, toggleDarkMode }: HeaderProps) => {
       <div className="container header__container">
         {/* Logo */}
         <motion.a
-          onClick={() => scrollToSection('home')}
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection('home');
+          }}
           className="header__logo"
+          aria-label="Helen, back to top"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          style={{ cursor: 'pointer' }}
         >
           <Code2 className="header__logo-icon" />
-          <span className="header__logo-text">Portfolio</span>
+          <span className="header__logo-text">Helen</span>
         </motion.a>
 
         {/* Desktop Navigation */}
