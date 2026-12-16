@@ -1,63 +1,29 @@
-import { Github, Send, Mail } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { contactLinks } from '../../data/contacts';
 import './Footer.scss';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const [toast, setToast] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
 
-  const handleEmailClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const email = 'leenabarysheva@gmail.com';
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-    try {
-      await navigator.clipboard.writeText(email);
-      const notification = document.createElement('div');
-      notification.textContent = '✅ Email copied to clipboard!';
-      notification.style.cssText = `
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background: #10b981;
-        color: white;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 500;
-        z-index: 9999;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        animation: fadeInOut 2s ease-in-out;
-      `;
-      document.body.appendChild(notification);
-      setTimeout(() => notification.remove(), 2000);
-    } catch (err) {
-      console.error('Failed to copy:', err);
-      alert('Please copy manually: ' + email);
-    }
+  const showToast = (text: string) => {
+    window.clearTimeout(timer.current);
+    setToast(text);
+    timer.current = window.setTimeout(() => setToast(null), 2500);
   };
 
-  const socialLinks = [
-    {
-      icon: Github,
-      href: 'https://github.com/LenaYork',
-      label: 'GitHub',
-      color: '#333',
-      onClick: null
-    },
-    {
-      icon: Send,
-      href: 'https://t.me/happiness1000',
-      label: 'Telegram',
-      color: '#26A5E4',
-      onClick: null
-    },
-    {
-      icon: Mail,
-      href: '#',
-      label: 'Email',
-      color: '#EA4335',
-      onClick: handleEmailClick
-    },
-  ];
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Email copied to clipboard');
+    } catch {
+      showToast(`Could not copy. Email: ${text}`);
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -69,35 +35,70 @@ const Footer = () => {
         {/* Left column */}
         <div className="footer__info">
           <h3 className="footer__title">Let's Connect</h3>
-          <p className="footer__description">
-            Open for opportunities and collaborations
-          </p>
-          <button onClick={scrollToTop} className="footer__back-to-top">
+          <p className="footer__description">Open to remote roles in the EU</p>
+          <button type="button" onClick={scrollToTop} className="footer__back-to-top">
             ↑ Back to top
           </button>
         </div>
 
-        {/* Right column - Social links */}
+        {/* Right column: contacts */}
         <div className="footer__social">
-          {socialLinks.map((link, index) => (
-            <motion.a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social-link"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              whileHover={{ y: -5, scale: 1.1 }}
-              aria-label={link.label}
-              onClick={link.onClick ? (e) => { e.preventDefault(); link.onClick(e); } : undefined}
-            >
-              <link.icon className="footer__social-icon" />
-              <span className="footer__social-label">{link.label}</span>
-            </motion.a>
-          ))}
+          {contactLinks.map((link, index) => {
+            const motionProps = {
+              initial: { opacity: 0, y: 20 },
+              animate: { opacity: 1, y: 0 },
+              transition: { delay: index * 0.1 },
+              whileHover: { y: -5, scale: 1.1 },
+            };
+
+            const content = (
+              <>
+                <link.icon className="footer__social-icon" aria-hidden="true" />
+                <span className="footer__social-label">{link.label}</span>
+              </>
+            );
+
+            return 'href' in link ? (
+              <motion.a
+                key={link.id}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer__social-link"
+                {...motionProps}
+              >
+                {content}
+              </motion.a>
+            ) : (
+              <motion.button
+                key={link.id}
+                type="button"
+                className="footer__social-link footer__social-link--button"
+                onClick={() => copyToClipboard(link.copyText)}
+                aria-label="Copy email address"
+                {...motionProps}
+              >
+                {content}
+              </motion.button>
+            );
+          })}
         </div>
+      </div>
+
+      {/* Live region: always in the DOM so screen readers announce the toast */}
+      <div className="footer__toast-region" aria-live="polite">
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              className="footer__toast"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Bottom bar */}
@@ -106,9 +107,7 @@ const Footer = () => {
           <p className="footer__copyright">
             © {currentYear} Helen. Built with React, TypeScript & SCSS
           </p>
-          <p className="footer__credits">
-            Frontend Engineer Portfolio
-          </p>
+          <p className="footer__credits">Frontend Engineer Portfolio</p>
         </div>
       </div>
     </footer>
